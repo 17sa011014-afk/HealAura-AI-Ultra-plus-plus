@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HealAura PLUS</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --red: #ff3158;
+  --purple: #9b5cff;
+  --bg: #09090f;
+  --panel: #11111b;
+  --text: #f5f2ff;
+  --muted: #9692a8;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 15% 20%, #ff31581c, transparent 35%),
+    radial-gradient(circle at 85% 80%, #9b5cff20, transparent 40%);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.app {
+  display: flex;
+  height: 100vh;
+  padding: 15px;
+  gap: 15px;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+  width: 260px;
+  flex-shrink: 0;
+  background: #11111bdc;
+  border: 1px solid #ffffff12;
+  border-radius: 18px;
+  padding: 25px 16px;
+  display: flex;
+  flex-direction: column;
+  backdrop-filter: blur(20px);
+}
+
+.logo {
+  font-size: 25px;
+  font-weight: bold;
+  margin-bottom: 8px;
+  background: linear-gradient(90deg, var(--red), var(--purple));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: glow 3s infinite alternate;
+}
+
+.tagline {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 35px;
+}
+
+.section-label {
+  color: #777386;
+  font-size: 10px;
+  letter-spacing: 2px;
+  margin: 12px 10px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px;
+  margin-bottom: 5px;
+  border-radius: 10px;
+  color: #bcb8cb;
+  cursor: pointer;
+  transition: .25s;
+  font-size: 14px;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  background: linear-gradient(100deg, #ff315820, #9b5cff20);
+  color: white;
+  box-shadow: inset 2px 0 var(--purple);
+  transform: translateX(3px);
+}
+
+.nav-icon {
+  font-size: 18px;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 15px;
+  border: 1px solid #ffffff12;
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* MAIN CHAT */
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #101019b8;
+  border: 1px solid #ffffff12;
+  border-radius: 18px;
+  overflow: hidden;
+  backdrop-filter: blur(20px);
+}
+
+.topbar {
+  height: 75px;
+  padding: 0 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #ffffff10;
+}
+
+.top-title {
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.status {
+  color: #a9a4b9;
+  font-size: 12px;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #b66aff;
+  border-radius: 50%;
+  margin-right: 7px;
+  box-shadow: 0 0 10px #b66aff;
+}
+
+.chat {
+  flex: 1;
+  overflow-y: auto;
+  padding: 35px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.welcome {
+  margin: auto;
+  text-align: center;
+  max-width: 550px;
+}
+
+.welcome-symbol {
+  font-size: 48px;
+  margin-bottom: 20px;
+  filter: drop-shadow(0 0 18px #a04aff);
+}
+
+.welcome h1 {
+  font-size: clamp(27px, 4vw, 42px);
+  margin-bottom: 12px;
+}
+
+.gradient-text {
+  background: linear-gradient(90deg, var(--red), var(--purple));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: glow 3s infinite alternate;
+}
+
+.welcome p {
+  color: var(--muted);
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.message {
+  max-width: 75%;
+  padding: 15px 18px;
+  border-radius: 14px;
+  line-height: 1.6;
+  font-size: 14px;
+  white-space: pre-wrap;
+  animation: appear .3s ease;
+}
+
+.user-message {
+  align-self: flex-end;
+  background: linear-gradient(120deg, #7d3158, #603d91);
+  border-bottom-right-radius: 3px;
+}
+
+.ai-message {
+  align-self: flex-start;
+  background: #1b1a28;
+  border: 1px solid #ffffff12;
+  border-bottom-left-radius: 3px;
+}
+
+.message-label {
+  font-size: 10px;
+  color: #c5a7ff;
+  margin-bottom: 6px;
+  letter-spacing: 1px;
+}
+
+/* COMPOSER */
+
+.composer-area {
+  padding: 20px 28px 25px;
+  border-top: 1px solid #ffffff10;
+}
+
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #191824;
+  border: 1px solid #ffffff18;
+  border-radius: 14px;
+  padding: 10px 12px;
+  transition: .3s;
+}
+
+.composer:focus-within {
+  border-color: #a45cff;
+  box-shadow: 0 0 20px #a45cff22;
+}
+
+.composer input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: white;
+  font-size: 14px;
+  padding: 10px;
+}
+
+.composer input::placeholder {
+  color: #777386;
+}
+
+.send-btn {
+  border: none;
+  color: white;
+  background: linear-gradient(120deg, var(--red), var(--purple));
+  border-radius: 10px;
+  padding: 12px 20px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: .25s;
+}
+
+.send-btn:hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 20px #a45cff70;
+}
+
+.disclaimer {
+  text-align: center;
+  color: #686477;
+  font-size: 10px;
+  margin-top: 12px;
+}
+
+/* ANIMATIONS */
+
+@keyframes glow {
+  from {
+    filter: drop-shadow(0 0 3px #ff315855);
+  }
+  to {
+    filter: drop-shadow(0 0 12px #a45cff99);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* CURSOR GLOW */
+
+.cursor-glow {
+  position: fixed;
+  width: 250px;
+  height: 250px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, #a34cff16, #ff315808 40%, transparent 70%);
+  transform: translate(-50%, -50%);
+  z-index: 10;
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+  body {
+    overflow: auto;
+  }
+
+  .app {
+    min-height: 100vh;
+    height: auto;
+    padding: 8px;
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+    padding: 12px;
+  }
+
+  .tagline,
+  .sidebar-bottom,
+  .section-label {
+    display: none;
+  }
+
+  .sidebar nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 5px;
+  }
+
+  .nav-item {
+    white-space: nowrap;
+    padding: 10px;
+    font-size: 12px;
+  }
+
+  .main {
+    min-height: 75vh;
+  }
+
+  .chat {
+    padding: 20px 14px;
+    min-height: 450px;
+  }
+
+  .composer-area {
+    padding: 12px;
+  }
+
+  .message {
+    max-width: 90%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="logo">✧ HealAura PLUS</div>
+    <div class="tagline">Your personal health companion</div>
+
+    <div class="section-label">YOUR WORKSPACE</div>
+
+    <nav>
+      <div class="nav-item active" data-feature="AI Health Guide">
+        <span class="nav-icon">✧</span> AI Health Guide
+      </div>
+
+      <div class="nav-item" data-feature="First Aid">
+        <span class="nav-icon">♡</span> First Aid
+      </div>
+
+      <div class="nav-item" data-feature="Health Library">
+        <span class="nav-icon">▤</span> Health Library
+      </div>
+
+      <div class="nav-item" data-feature="Medicine Centre">
+        <span class="nav-icon">⌁</span> Medicine Centre
+      </div>
+
+      <div class="nav-item" data-feature="Body Explorer">
+        <span class="nav-icon">⌗</span> Body Explorer
+      </div>
+
+      <div class="nav-item" data-feature="Emergency Centre">
+        <span class="nav-icon">✚</span> Emergency Centre
+      </div>
+
+      <div class="nav-item" data-feature="Health Academy">
+        <span class="nav-icon">◇</span> Health Academy
+      </div>
+
+      <div class="nav-item" data-feature="Dubai Health">
+        <span class="nav-icon">⌖</span> Dubai Health
+      </div>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div>✧ HEALAURA SYSTEM</div>
+      <p style="margin-top:7px">Personal wellbeing workspace</p>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <div class="top-title" id="currentFeature">AI Health Guide</div>
+      <div class="status">
+        <span class="status-dot"></span>
+        Live web research enabled
+      </div>
+    </header>
+
+    <section class="chat" id="chat">
+
+      <div class="welcome" id="welcome">
+        <div class="welcome-symbol">✧</div>
+        <h1>Welcome to <span class="gradient-text">HealAura</span></h1>
+        <p>
+          Your personal health and wellbeing companion.
+          Ask questions naturally, explore health topics,
+          and organise your day in one workspace.
+        </p>
+      </div>
+
+    </section>
+
+    <footer class="composer-area">
+      <div class="composer">
+        <input
+          type="text"
+          id="userInput"
+          placeholder="Ask HealAura anything..."
+          autocomplete="off"
+        >
+        <button class="send-btn" id="sendBtn">Send ➤</button>
+      </div>
+      <div class="disclaimer">
+        HealAura provides general information, not a medical diagnosis.
+        For emergencies, contact local emergency services.
+      </div>
+    </footer>
+
+  </main>
+
+</div>
+
+
+<script>
+const chat = document.getElementById("chat");
+const input = document.getElementById("userInput");
+const sendBtn = document.getElementById("sendBtn");
+const welcome = document.getElementById("welcome");
+
+function addMessage(text, sender, sources = []) {
+  if (welcome) welcome.style.display = "none";
+
+  const message = document.createElement("div");
+  message.className = "message " +
+    (sender === "user" ? "user-message" : "ai-message");
+
+  if (sender === "ai") {
+    const label = document.createElement("div");
+    label.className = "message-label";
+    label.textContent = "HEALAURA";
+    message.appendChild(label);
+  }
+
+  const content = document.createElement("div");
+  content.textContent = text;
+  message.appendChild(content);
+
+  if (sender === "ai" && sources.length) {
+    const sourceHeading = document.createElement("div");
+    sourceHeading.className = "message-label";
+    sourceHeading.style.marginTop = "12px";
+    sourceHeading.textContent = "SOURCES";
+    message.appendChild(sourceHeading);
+
+    const sourceList = document.createElement("div");
+    sourceList.style.display = "grid";
+    sourceList.style.gap = "6px";
+
+    sources.forEach(source => {
+      const link = document.createElement("a");
+      link.href = source.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = source.title || source.url;
+      link.style.color = "#c5a7ff";
+      link.style.textDecoration = "underline";
+      link.style.fontSize = "12px";
+      sourceList.appendChild(link);
+    });
+
+    message.appendChild(sourceList);
+  }
+
+  chat.appendChild(message);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function sendMessage() {
+  const text = input.value.trim();
+  if (!text || sendBtn.disabled) return;
+
+  addMessage(text, "user");
+  input.value = "";
+  sendBtn.disabled = true;
+  sendBtn.textContent = "Searching…";
+
+  const loading = document.createElement("div");
+  loading.className = "message ai-message";
+  loading.textContent = "HealAura is checking current information from trusted health sources…";
+  loading.id = "healaura-loading";
+  chat.appendChild(loading);
+  chat.scrollTop = chat.scrollHeight;
+
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text })
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.error || "The request could not be completed.");
+    }
+
+    addMessage(data.answer, "ai", data.sources || []);
+  } catch (error) {
+    addMessage(
+      "I couldn't retrieve a reliable live answer right now. Please check your internet connection or try again later. " +
+      "For urgent health concerns, contact a healthcare professional or local emergency services.",
+      "ai"
+    );
+  } finally {
+    const loadingMessage = document.getElementById("healaura-loading");
+    if (loadingMessage) loadingMessage.remove();
+    sendBtn.disabled = false;
+    sendBtn.textContent = "Send ➤";
+    input.focus();
+  }
+}
+
+sendBtn.addEventListener("click", sendMessage);
+input.addEventListener("keydown", function(event) {
+  if (event.key === "Enter") sendMessage();
+});
+
+/* SIDEBAR NAVIGATION */
+document.querySelectorAll(".nav-item").forEach(item => {
+  item.addEventListener("click", () => {
+    document.querySelectorAll(".nav-item").forEach(nav =>
+      nav.classList.remove("active")
+    );
+    item.classList.add("active");
+    const feature = item.dataset.feature;
+    document.getElementById("currentFeature").textContent = feature;
+    addMessage("You opened " + feature + ". Ask a question and I'll look for relevant information.", "ai");
+  });
+});
+
+/* CURSOR GLOW */
+const glow = document.getElementById("cursorGlow");
+document.addEventListener("mousemove", event => {
+  glow.style.left = event.clientX + "px";
+  glow.style.top = event.clientY + "px";
+});
+</script>
+
+
+</body>
+</html>
+
+```
+
+|   |
+| - |
